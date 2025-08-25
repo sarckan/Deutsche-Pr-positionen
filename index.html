@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deutsche Richtungspräpositionen</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --text: #334155;
+            --border: #e2e8f0;
+            --nach-color: #8b5cf6; /* Purple */
+            --zu-color: #ec4899;   /* Pink */
+            --in-color: #3b82f6;   /* Blue */
+            --auf-color: #f59e0b;  /* Amber */
+            --an-color: #10b981;   /* Emerald */
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            color: white;
+            max-width: 800px;
+            padding: 0 2rem;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.4);
+        }
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        /* Sections */
+        section {
+            padding: 5rem 0;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 3rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        /* Basics Section */
+        .master-switch {
+            display: flex;
+            justify-content: center;
+            margin-top: 3rem;
+        }
+        .switch-container {
+            display: flex;
+            gap: 2rem;
+        }
+        .switch-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 300px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .switch-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .switch-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        .switch-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        .switch-card p {
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .switch-card .examples {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        .switch-card .example {
+            margin-bottom: 0.5rem;
+        }
+        .switch-card .german {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .switch-card .azerbaijani {
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+        /* Circular Visualization */
+        .circular-viz {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            margin: 0 auto;
+            margin-top: 3rem;
+        }
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 10;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .center-circle:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+        .center-circle i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        .center-circle span {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+        .orbit-circle {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+        .orbit-circle:hover {
+            transform: scale(1.1);
+            z-index: 20;
+        }
+        .orbit-circle i {
+            font-size: 2rem;
+            margin-bottom: 0.3rem;
+            color: white;
+        }
+        .orbit-circle span {
+            font-weight: bold;
+            color: white;
+        }
+        .orbit-circle.nach {
+            background: var(--nach-color);
+        }
+        .orbit-circle.zu {
+            background: var(--zu-color);
+        }
+        .orbit-circle.in {
+            background: var(--in-color);
+        }
+        .orbit-circle.auf {
+            background: var(--auf-color);
+        }
+        .orbit-circle.an {
+            background: var(--an-color);
+        }
+        /* Preposition Detail Modal */
+        .prep-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .prep-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        .prep-modal.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+        }
+        .modal-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+        }
+        .modal-icon i {
+            font-size: 2rem;
+            color: white;
+        }
+        .modal-title {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .modal-subtitle {
+            font-size: 1rem;
+            color: var(--text);
+            margin-top: 0.5rem;
+        }
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+        .modal-close:hover {
+            transform: rotate(90deg);
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .modal-section {
+            margin-bottom: 2rem;
+        }
+        .modal-section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        .rules-list {
+            list-style: none;
+        }
+        .rules-list li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+        }
+        .rules-list li i {
+            color: var(--success);
+            margin-right: 1rem;
+            margin-top: 0.3rem;
+        }
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+        .example-card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 1rem;
+            border-left: 4px solid;
+        }
+        .example-card .german {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .example-card .english {
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+        .tips-list {
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--warning);
+        }
+        .tips-list li {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        .tips-list li:before {
+            content: "💡";
+            position: absolute;
+            left: 0;
+        }
+        /* Visual Memory Section */
+        .visual-memory {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .memory-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        .memory-card:hover {
+            transform: translateY(-5px);
+        }
+        .memory-image {
+            height: 150px;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        .memory-content {
+            padding: 1.5rem;
+        }
+        .memory-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+        .memory-desc {
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+        /* Map Container */
+        #map {
+            width: 100%;
+            height: 500px;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+        /* Map Legend */
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        .legend-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.3rem;
+        }
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        /* Animation Section */
+/* Animation Section */
+.animation-section {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-top: 3rem;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.animation-box {
+    width: 100%;
+    height: 300px;
+    position: relative;
+    margin: 2rem auto;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.animation-object {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 24px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    z-index: 10;
+    transform-origin: center center;
+    transition: all 0.3s ease;
+}
+
+.animation-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.animation-btn {
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.animation-btn:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+}
+
+.animation-btn:hover:before {
+    left: 100%;
+}
+
+.animation-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+}
+
+#animation-examples {
+    margin-top: 2rem;
+    text-align: left;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    backdrop-filter: blur(5px);
+}
+
+.examples-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.examples-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.examples-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.examples-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+}
+
+.examples-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.examples-list {
+    max-height: 200px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.examples-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.examples-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+.examples-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+}
+        /* Footer */
+        .footer {
+            background: linear-gradient(90deg, #2563eb 0%, #f59e0b 100%);
+            color: white;
+            text-align: center;
+            padding: 2.5rem 0 2rem 0;
+            margin-top: 3rem;
+            font-size: 1rem;
+            box-shadow: 0 -4px 24px rgba(37,99,235,0.12);
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            letter-spacing: 0.03em;
+        }
+        .footer i {
+            color: #fffbe7;
+            margin-left: 0.3rem;
+        }
+        .footer div {
+            margin-bottom: 0.5rem;
+        }
+        .footer span {
+            font-size: 1.3rem;
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            .switch-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .circular-viz {
+                width: 400px;
+                height: 400px;
+            }
+            .center-circle {
+                width: 100px;
+                height: 100px;
+            }
+            .center-circle i {
+                font-size: 2rem;
+            }
+            .center-circle span {
+                font-size: 1rem;
+            }
+            .orbit-circle {
+                width: 70px;
+                height: 70px;
+            }
+            .orbit-circle i {
+                font-size: 1.5rem;
+            }
+            .orbit-circle span {
+                font-size: 0.9rem;
+            }
+        }
+        /* Scroll animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s ease-out;
+        }
+        /* Progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            z-index: 1001;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress Bar -->
+    <div class="progress-bar"></div>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <i class="fas fa-graduation-cap"></i> Deutsche Präpositionen
+            </a>
+        </div>
+    </nav>
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <canvas id="hero-canvas"></canvas>
+      <!-- Basics Section -->
+    <section id="basics" class="container">
+        <h2 class="section-title fade-in">Grundlagen: WO vs. WOHIN</h2>
+        <div class="master-switch fade-in">
+            <div class="switch-container">
+                <div class="switch-card" onclick="animateCard(this)">
+                    <div class="switch-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3>WO? - Wo?</h3>
+                    <p><strong>Keine Bewegung → Dativ</strong></p>
+                    <div class="examples">
+                        <div class="example">
+                            <div class="german">Ich bin in der Schule</div>
+                            <div class="azerbaijani">Ich bin in der Schule</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="switch-card" onclick="animateCard(this)">
+                    <div class="switch-icon">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    <h3>WOHIN? - Wohin?</h3>
+                    <p><strong>Bewegung/Richtung → Akkusativ</strong></p>
+                    <div class="examples">
+                        <div class="example">
+                            <div class="german">Ich gehe in die Schule</div>
+                            <div class="azerbaijani">Ich gehe in die Schule</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    </section>
+    
+
+        
+       <!-- Circular Visualization -->
+        <div class="circular-viz fade-in">
+            <div class="center-circle">
+                <i class="fas fa-compass"></i>
+                <span>Präpositionen</span>
+            </div>
+            <div class="orbit-circle nach" data-preposition="nach">
+                <i class="fas fa-globe-europe"></i>
+                <span>NACH</span>
+            </div>
+            <div class="orbit-circle zu" data-preposition="zu">
+                <i class="fas fa-user-md"></i>
+                <span>ZU</span>
+            </div>
+            <div class="orbit-circle in" data-preposition="in">
+                <i class="fas fa-door-open"></i>
+                <span>IN</span>
+            </div>
+            <div class="orbit-circle auf" data-preposition="auf">
+                <i class="fas fa-mountain"></i>
+                <span>AUF</span>
+            </div>
+            <div class="orbit-circle an" data-preposition="an">
+                <i class="fas fa-water"></i>
+                <span>AN</span>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Visual Memory Section -->
+    <section class="container">
+        <h2 class="section-title fade-in">Visuelle Merkhilfen</h2>
+        <div class="visual-memory fade-in">
+            <div class="memory-card" data-preposition="nach">
+                <div class="memory-image" style="background-color: var(--nach-color);">
+                    <i class="fas fa-globe-europe" style="color: white; font-size: 3rem;"></i>
+                </div>
+                <div class="memory-content">
+                    <div class="memory-title">NACH</div>
+                    <div class="memory-desc">Für Städte, Länder und Richtungen. Denke an ein Flugzeug, das zu einem Ort fliegt.</div>
+                </div>
+            </div>
+            <div class="memory-card" data-preposition="zu">
+                <div class="memory-image" style="background-color: var(--zu-color);">
+                    <i class="fas fa-user-md" style="color: white; font-size: 3rem;"></i>
+                </div>
+                <div class="memory-content">
+                    <div class="memory-title">ZU</div>
+                    <div class="memory-desc">Für Personen und Institutionen. Stell dir vor, du gehst zu jemandem hin.</div>
+                </div>
+            </div>
+            <div class="memory-card" data-preposition="in">
+                <div class="memory-image" style="background-color: var(--in-color);">
+                    <i class="fas fa-door-open" style="color: white; font-size: 3rem;"></i>
+                </div>
+                <div class="memory-content">
+                    <div class="memory-title">IN</div>
+                    <div class="memory-desc">Für geschlossene Räume. Stell dir vor, du betrittst einen Raum.</div>
+                </div>
+            </div>
+            <div class="memory-card" data-preposition="auf">
+                <div class="memory-image" style="background-color: var(--auf-color);">
+                    <i class="fas fa-mountain" style="color: white; font-size: 3rem;"></i>
+                </div>
+                <div class="memory-content">
+                    <div class="memory-title">AUF</div>
+                    <div class="memory-desc">Für Oberflächen und Inseln. Stell dir vor, du stellst etwas auf eine Oberfläche.</div>
+                </div>
+            </div>
+            <div class="memory-card" data-preposition="an">
+                <div class="memory-image" style="background-color: var(--an-color);">
+                    <i class="fas fa-water" style="color: white; font-size: 3rem;"></i>
+                </div>
+                <div class="memory-content">
+                    <div class="memory-title">AN</div>
+                    <div class="memory-desc">Für Ränder und Gewässer. Stell dir vor, du stehst am Wasser.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    
+    <!-- Animation Section -->
+    <section class="container">
+        <h2 class="section-title fade-in">Interaktive Animationen</h2>
+        <div class="animation-section fade-in">
+            <h3>Präpositionen im Kontext verstehen</h3>
+            <div class="animation-box" id="animation-box">
+                <div class="animation-object" id="animation-obj">A</div>
+            </div>
+            <div class="animation-controls">
+    <button class="animation-btn" onclick="animatePreposition('nach')">🏃‍♂️➡️🏠 NACH Animation</button>
+    <button class="animation-btn" onclick="animatePreposition('zu')">🚶‍♂️➡️👩‍⚕️ ZU Animation</button>
+    <button class="animation-btn" onclick="animatePreposition('in')">🚶‍♂️➡️🏢 IN Animation</button>
+    <button class="animation-btn" onclick="animatePreposition('auf')">🧗‍♂️➡️🗻 AUF Animation</button>
+    <button class="animation-btn" onclick="animatePreposition('an')">🚶‍♂️➡️🌊 AN Animation</button>
+    <button class="animation-btn" onclick="resetAnimation()">Zurücksetzen</button>
+</div>
+<div id="animation-examples" style="margin-top:2rem;"></div>
+        </div>
+    </section>
+    
+    <!-- Map Section -->
+    <section id="map-section" class="container">
+        <h2 class="section-title fade-in">Präpositionen auf der Karte</h2>
+        <div class="map-container fade-in" style="position: relative;">
+            <div id="map"></div>
+            <div class="map-legend">
+                <div class="legend-title">Präpositionen</div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: var(--nach-color);"></div>
+                    <span>NACH</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: var(--zu-color);"></div>
+                    <span>ZU</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: var(--in-color);"></div>
+                    <span>IN</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: var(--auf-color);"></div>
+                    <span>AUF</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: var(--an-color);"></div>
+                    <span>AN</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+        <div style="font-size: 1.2rem; font-weight: bold;">
+            Deutsche Präpositionen &nbsp; <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div style="font-size: 0.95rem;">
+            © 2025 Alle Rechte vorbehalten von Propega sp. z O.O.
+        </div>
+        <div style="font-size: 1.1rem; color: #f59e0b;">
+            Lernen macht Spaß! &nbsp; <span style="font-size:1.3rem;">📚🌍</span>
+        </div>
+    </div>
+</footer>
+    
+    <!-- Preposition Modal -->
+    <div class="prep-modal" id="prep-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-header">
+                <div class="modal-icon" id="modal-icon">
+                    <i class="fas fa-globe-europe"></i>
+                </div>
+                <div>
+                    <div class="modal-title" id="modal-title">NACH</div>
+                    <div class="modal-subtitle" id="modal-subtitle">Städte, Länder, Richtungen</div>
+                </div>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Content will be dynamically loaded -->
+            </div>
+        </div>
+    </div>
+  
+     <script>
+        // Preposition data
+        const prepositionData = {
+nach: {
+    title: "NACH 🌍",
+    subtitle: "Städte, Länder, Richtungen",
+    icon: "fas fa-globe-europe",
+    color: "var(--nach-color)",
+    rules: [
+        "📌 Immer Dativ → wird nicht mit Akkusativ benutzt.\n<br><font color='gray'>Həmişə dativ hall istifadə olunur, akkusativlə heç vaxt deyil.</font>",
+        "🏙️ Für Städte ohne Artikel: nach Berlin, nach München \n<br><font color='gray'>Artiklsiz şəhərlər üçün: Berlin-ə, Münhen-ə</font>",
+        "🗺️ Für Länder ohne Artikel: nach Deutschland, nach Spanien\n<br><font color='gray'>Artiklsiz ölkələr üçün: Almaniyaya, İspaniyaya</font>",
+        "🌍 Für Kontinente: nach Europa, nach Asien\n<br><font color='gray'>Qitələr üçün: Avropaya, Asiyaya</font>",
+        "🧭 Für Himmelsrichtungen: nach Norden, nach Süden\n<br><font color='gray'>Yönlər üçün: Şimala, Cənuba</font>",
+        "🏠 Für 'nach Hause': Ich gehe nach Hause\n<br><font color='gray'>Xüsusi istisna: evə (Artiklsiz)</font>"
+    ],
+    examples: [
+        { german: "Ich fahre nach Berlin", english: "Mən Berlinə gedirəm" },
+        { german: "Wir fliegen nach Deutschland", english: "Biz Almaniyaya uçuruq" },
+        { german: "Sie reist nach Asien", english: "O, Asiyaya səyahət edir" },
+        { german: "Er geht nach Hause", english: "O, evə gedir" },
+        { german: "Das Auto fährt nach Norden", english: "Maşın şimala gedir" }
+    ],
+    tips: [
+        "⚠️ Ausnahmen: Länder mit Artikel verwenden 'in + Artikel': in die Schweiz, in die USA\n<font color='gray'>Artikli olan ölkələrdə „in“ işlədilir: İsveçrəyə (die Schweiz), ABŞ-a (die USA)</font>",
+        "🚺 Merke: Feminine Länder auf -ei/-ie haben meist 'die': die Schweiz, die Türkei\n<font color='gray'>“-ei / -ie” sonlu ölkələr adətən dişi olur: Türkiyə, Slovakiya</font>",
+        "👥 Plural-Länder immer mit 'die': die USA, die Niederlande\n<font color='gray'>Cəm ölkələr həmişə “die” ilə gedir: ABŞ, Niderlandlar</font>"
+    ],
+    extras: [
+        "👉 Warum 'nach' und nicht 'zu' oder 'in'?\n<font color='gray'>„nach“ yalnız Artiklsiz coğrafi yerlərdə işlədilir: şəhərlər 🌆, ölkələr 🗺️, qitələr 🌍, istiqamətlər 🧭.</font>",
+        "➡️ 'zu' ist für Personen & Institutionen 👩‍⚕️ (zum Arzt, zur Schule).\n<font color='gray'>„zu“ şəxslər və qurumlar üçün işlədilir.</font>",
+        "➡️ 'in' wird benutzt, wenn Artikel dabei ist → in die Schweiz, in die Stadt.\n<font color='gray'>„in“ Artikl olduqda işlədilir.</font>"
+    ]
+},
+           zu: {
+    title: "ZU 🧭",
+    subtitle: "Personen, Dienstleistungen, Institutionen",
+    icon: "fas fa-user-md",
+    color: "var(--zu-color)",
+    rules: [
+        "📌 Immer Dativ → 'zu' verlangt immer den Dativ.<br><font color='gray'>  \"Həmişə dativ hall istifadə olunur.\"</font>",
+        "👩‍👩‍👧‍👦 Für Personen: zu meinen Eltern, zu Maria<br><font color='gray'> \"Şəxslər üçün: valideynlərimə, Mariyaya\"</font>",
+        "⚕️ Für Dienstleistungen: zum Arzt, zur Post<br><font color='gray'> \"Xidmət yerləri üçün: həkimə, poçta\"</font>",
+        "🥐 Für Geschäfte: zum Bäcker, zur Bank<br><font color='gray'> \"Mağaza / obyektlər üçün: çörəkçiyə, banka\"</font>",
+        "🚉 Für öffentliche Orte: zum Bahnhof, zum Supermarkt<br><font color='gray'> \"İctimai yerlər üçün: vağzala, supermarkete\"</font>",
+        "🏫 Für Institutionen: zur Schule, zur Arbeit<br><font color='gray'> \"Qurumlar üçün: məktəbə, işə\"</font>"
+    ],
+    examples: [
+        { german: "Ich gehe zum Arzt", english: "Mən həkimə gedirəm" },
+        { german: "Kommst du zu mir?", english: "Sən mənim yanıma gəlirsən?" },
+        { german: "Die Kinder gehen zur Schule", english: "Uşaqlar məktəbə gedirlər" },
+        { german: "Wir fahren zum Bahnhof", english: "Biz vağzala gedirik" },
+        { german: "Er geht zur Arbeit", english: "O, işə gedir" }
+    ],
+    tips: [
+        "🏫 Unterschied: zur Schule (als Institution, Lernen) vs. in die Schule (physisch ins Gebäude).<br><font color='gray'>\"Fərq: 'zur Schule' (məktəb kimi qurum), 'in die Schule' (fiziki olaraq binaya)\"</font>",
+        "🔗 Kontraktionen: zu + dem = zum, zu + der = zur<br><font color='gray'> \"Qısalma: zu + dem → zum, zu + der → zur\"</font>",
+        "🎯 Merke: 'zu' für abstrakte Ziele, 'in' für physische Gebäude.<br><font color='gray'> \"Yadda saxla: 'zu' məqsəd / ünvan üçün, 'in' binanın içi üçün\"</font>"
+    ],
+    extras: [
+        "👉 'zu' passt, wenn man eine Person oder ein Ziel 🧑 besucht.<br><font color='gray'> \"„zu“ şəxs, xidmət və ya ünvan üçün işlədilir.\"</font>",
+        "➡️ Unterschied zu 'nach': 'nach' für Städte/Länder/Kontinente 🌍, 'zu' für Personen & spezielle Orte.<br><font color='gray'>\"„nach“ ölkə və şəhərlər, „zu“ isə şəxslər, xidmətlər üçün\"</font>",
+        "➡️ Unterschied zu 'in': 'in' betont -> hineingehen (ins Kino, in die Stadt). 'zu' -> einfaches Ziel (zum Arzt).<br><font color='gray'>\"„in“ = içinə daxil olmaq, „zu“ = sadəcə ünvanlamaq\"</font>"
+    ]
+},
+
+           in: {
+    title: "IN 🚪",
+    subtitle: "Innenräume, Länder mit Artikel",
+    icon: "fas fa-door-open",
+    color: "var(--in-color)",
+    rules: [
+        "↔️ Zweiweg: Akkusativ (wohin), Dativ (wo)<br><font color='gray'> \"İki yönlü: Akkusativ (haraya), Dativ (harada)\"</font>",
+        "🏠 Für geschlossene Räume: ins Haus, in die Küche<br><font color='gray'> \"Bağlı otaqlar üçün: evə, mətbəxə\"</font>",
+        "🏞️ Für Länder mit Artikel: in die Schweiz, in die USA<br><font color='gray'> \"Artiklli ölkələr üçün: İsveçrəyə, ABŞ-a\"</font>",
+        "🏢 Für Städte (als Gebäude): in die Stadt<br><font color='gray'> \"Şəhrin binası üçün: şəhərə\"</font>",
+        "🚌 Für Verkehrsmittel: in den Bus, ins Auto<br><font color='gray'> \"Nəqliyyat vasitələrinə: avtobusa, maşına\"</font>",
+        "🔄 Perfektes Gegenstück: in ↔ aus<br><font color='gray'> \"Möhtəşəm əkslik: in ↔ aus\"</font>"
+    ],
+    examples: [
+        { german: "Ich gehe ins Kino", english: "Mən kinoya gedirəm" },
+        { german: "Wir sind im Kino", english: "Biz kinodayıq" },
+        { german: "Sie fährt in die Schweiz", english: "O, İsveçrəyə səyahət edir" },
+        { german: "Er arbeitet in der Schweiz", english: "O, İsveçrədə işləyir" },
+        { german: "Das Buch liegt in der Tasche", english: "Kitab çantanın içindədir" }
+    ],
+    tips: [
+        "🔗 Kontraktionen: in + das = ins, in + dem = im<br><font color='gray'> \"Qısalmalar: in + das = ins, in + dem = im\"</font>",
+        "📏 Merke: 'in' für geschlossene Räume, 'auf' für offene Flächen<br><font color='gray'> \"Yadda saxla: 'in' bağlı otaqlar üçün, 'auf' açıq səthlər üçün\"</font>",
+        "🏔️ Unterschied: in die Berge (in die Bergregion) vs. auf den Berg (auf den Gipfel)<br><font color='gray'> \"Fərq: dağların içinə (regiona) və dağın üstünə (zirvəyə)\"</font>"
+    ]
+},
+           auf: {
+    title: "AUF ⛰️",
+    subtitle: "Oberflächen, Inseln, Veranstaltungen",
+    icon: "fas fa-mountain",
+    color: "var(--auf-color)",
+    rules: [
+        "↔️ Zweiweg: Akkusativ (wohin), Dativ (wo)<br><font color='gray'>  \"İki yönlü: Akkusativ (haraya), Dativ (harada)\"</font>",
+        "🛋️ Für Oberflächen: auf den Tisch, aufs Dach<br><font color='gray'>  \"Səthlər üçün: masanın üstünə, damın üstünə\"</font>",
+        "🏝️ Für Inseln: auf Mallorca, auf Sylt<br><font color='gray'>  \"Adalar üçün: Mayorka, Sylt\"</font>",
+        "🎉 Für Veranstaltungen: aufs Konzert, auf die Party<br><font color='gray'>  \"Tədbirlər üçün: konsertə, partiye\"</font>",
+        "🏛️ Für öffentliche Plätze: auf den Markt, auf die Straße<br><font color='gray'>  \"İctimai yerlər üçün: bazara, küçəyə\"</font>",
+        "🔄 Perfektes Gegenstück: auf ↔ von<br><font color='gray'>  \"Möhtəşəm əkslik: auf ↔ von\"</font>"
+    ],
+    examples: [
+        { german: "Leg das Buch auf den Tisch", english: "Kitabı masanın üstünə qoy" },
+        { german: "Das Buch liegt auf dem Tisch", english: "Kitab masanın üstündədir" },
+        { german: "Wir fahren auf Mallorca", english: "Biz Mayorkaya gedirik" },
+        { german: "Sie geht auf eine Party", english: "O, partiye gedir" },
+        { german: "Er wohnt auf dem Land", english: "O, kənddə yaşayır" }
+    ],
+    tips: [
+        "🏔️ Unterschied: auf den Berg (auf den Gipfel) vs. in die Berge (in die Bergregion)<br><font color='gray'>  \"Fərq: dağın üstünə (zirvəyə) və dağların içinə (regiona)\"</font>",
+        "🔗 Kontraktionen: auf + das = aufs<br><font color='gray'>  \"Qısalma: auf + das = aufs\"</font>",
+        "📏 Merke: 'auf' für offene Flächen, 'in' für geschlossene Räume<br><font color='gray'>  \"Yadda saxla: 'auf' açıq səthlər üçün, 'in' bağlı otaqlar üçün\"</font>"
+    ]
+},
+an: {
+    title: "AN 💧",
+    subtitle: "Ränder, Gewässer, vertikale Flächen",
+    icon: "fas fa-water",
+    color: "var(--an-color)",
+    rules: [
+        "↔️ Zweiweg: Akkusativ (wohin), Dativ (wo)<br><font color='gray'>  \"İki yönlü: Akkusativ (haraya), Dativ (harada)\"</font>",
+        "🌊 Für Gewässer: an den See, ans Meer<br><font color='gray'>  \"Sular üçün: gölə, dənizə\"</font>",
+        "🛤️ Für Ränder/Grenzen: an die Grenze, an den Rand<br><font color='gray'>  \"Sərhədlər üçün: sərhədə, kənara\"</font>",
+        "🖼️ Für vertikale Flächen: an die Wand, an die Tür<br><font color='gray'>  \"Şaquli səthlər üçün: divara, qapıya\"</font>",
+        "🪑 Für Tische/Schreibtische: an den Tisch<br><font color='gray'>  \"Masa üçün: masaya\"</font>",
+        "🔄 Perfektes Gegenstück: an ↔ von<br><font color='gray'>  \"Möhtəşəm əkslik: an ↔ von\"</font>"
+    ],
+    examples: [
+        { german: "Wir fahren ans Meer", english: "Biz dəniz kənarına gedirik" },
+        { german: "Das Bild hängt an der Wand", english: "Rəsm divarda asılıb" },
+        { german: "Setz dich an den Tisch", english: "Masanın yanına otur" },
+        { german: "Er steht am Fenster", english: "O, pəncərənin yanında dayanıb" },
+        { german: "Das Hotel liegt an der Küste", english: "Otel sahildə yerləşir" }
+    ],
+    tips: [
+        "🌊 Unterschied: an den See (an den Ufer) vs. in den See (ins Wasser)<br><font color='gray'>  \"Fərq: gölün kənarına (sahilə) və gölün içinə (suyun içinə)\"</font>",
+        "🔗 Kontraktionen: an + das = ans, an + dem = am<br><font color='gray'>  \"Qısalmalar: an + das = ans, an + dem = am\"</font>",
+        "📏 Merke: 'an' für Ränder und vertikale Flächen, 'auf' für horizontale Oberflächen<br><font color='gray'>  \"Yadda saxla: 'an' sərhədlər və şaquli səthlər üçün, 'auf' üfüqi səthlər üçün\"</font>"
+    ]
+}
+        };
+        
+        // Three.js Hero Animation
+        function initHeroAnimation() {
+            const canvas = document.getElementById('hero-canvas');
+            if (!canvas) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            
+            // Create particles
+            const particlesGeometry = new THREE.BufferGeometry;
+            const particlesCount = 500;
+            const posArray = new Float32Array(particlesCount * 3);
+            
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            // Materials
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.02,
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+            
+            // Mesh
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+            
+            // Position camera
+            camera.position.z = 3;
+            
+            // Animation
+            const clock = new THREE.Clock();
+            
+            const animate = () => {
+                const elapsedTime = clock.getElapsedTime();
+                
+                // Rotate particles
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+                particlesMesh.rotation.x = elapsedTime * 0.02;
+                
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            };
+            
+            animate();
+            
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // Initialize hero animation
+        initHeroAnimation();
+        
+        // GSAP Animations
+        gsap.from(".hero h1", { duration: 1, y: 50, opacity: 0, delay: 0.2 });
+        gsap.from(".hero p", { duration: 1, y: 50, opacity: 0, delay: 0.4 });
+        gsap.from(".cta-button", { duration: 1, y: 50, opacity: 0, delay: 0.6 });
+        
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -100px 0px"
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // Progress bar
+        window.addEventListener('scroll', () => {
+            const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollTop = document.documentElement.scrollTop;
+            const scrollPercent = (scrollTop / scrollHeight) * 100;
+            document.querySelector('.progress-bar').style.width = `${scrollPercent}%`;
+        });
+        
+        // Animate card function
+        function animateCard(card) {
+            gsap.to(card, {
+                duration: 0.5,
+                scale: 1.05,
+                yoyo: true,
+                repeat: 1,
+                ease: "power2.inOut"
+            });
+        }
+        
+        // Circular visualization
+        let selectedCircle = null;
+        let circlesExpanded = false;
+
+        function initCircularViz() {
+            const circles = document.querySelectorAll('.orbit-circle');
+            const centerCircle = document.querySelector('.center-circle');
+
+            // Hide all orbit circles initially
+            circles.forEach(circle => {
+                gsap.set(circle, {
+                    x: 300 - 50, // center position
+                    y: 300 - 50,
+                    scale: 0,
+                    opacity: 0
+                });
+            });
+
+            // Toggle on center circle click
+            centerCircle.addEventListener('click', function() {
+                if (!circlesExpanded) {
+                    expandCircles();
+                } else {
+                    shrinkCircles();
+                }
+            });
+
+            // Show modal when clicking any orbit circle
+            circles.forEach(circle => {
+                circle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    openPrepositionModal(this.dataset.preposition);
+                });
+            });
+        }
+
+        function expandCircles() {
+            const circles = document.querySelectorAll('.orbit-circle');
+            const centerX = 300;
+            const centerY = 300;
+            const radius = 200;
+            const orbitCount = 5; // Ensure 5 orbits
+
+            circlesExpanded = true;
+
+            circles.forEach((circle, index) => {
+                if (index < orbitCount) {
+                    const angle = (index / orbitCount) * Math.PI * 2;
+                    const x = centerX + Math.cos(angle) * radius - 50;
+                    const y = centerY + Math.sin(angle) * radius - 50;
+
+                    gsap.to(circle, {
+                        duration: 0.8,
+                        x: x,
+                        y: y,
+                        scale: 1,
+                        opacity: 1,
+                        ease: "back.out(1.7)"
+                    });
+                }
+            });
+        }
+
+        function shrinkCircles() {
+            const circles = document.querySelectorAll('.orbit-circle');
+            const centerX = 300;
+            const centerY = 300;
+
+            circlesExpanded = false;
+
+            circles.forEach(circle => {
+                gsap.to(circle, {
+                    duration: 0.8,
+                    x: centerX - 50,
+                    y: centerY - 50,
+                    scale: 0,
+                    opacity: 0,
+                    ease: "back.in(1.7)"
+                });
+            });
+        }
+        
+        // Reset circles function
+        function resetCircles() {
+            shrinkCircles();
+            closeModal();
+        }
+        
+        // Open preposition modal
+        function openPrepositionModal(preposition) {
+            const data = prepositionData[preposition];
+            const modal = document.getElementById('prep-modal');
+            const modalIcon = document.getElementById('modal-icon');
+            const modalTitle = document.getElementById('modal-title');
+            const modalSubtitle = document.getElementById('modal-subtitle');
+            const modalBody = document.getElementById('modal-body');
+            
+            // Set modal content
+            modalIcon.innerHTML = `<i class="${data.icon}"></i>`;
+            modalIcon.style.backgroundColor = data.color;
+            modalTitle.textContent = data.title;
+            modalSubtitle.textContent = data.subtitle;
+            
+            // Build modal body
+            let bodyHTML = '';
+            
+            // Rules section
+            bodyHTML += `
+                <div class="modal-section">
+                    <div class="modal-section-title">Regeln</div>
+                    <ul class="rules-list">
+            `;
+            
+            data.rules.forEach(rule => {
+                bodyHTML += `<li><i class="fas fa-check-circle"></i> ${rule}</li>`;
+            });
+            
+            bodyHTML += `
+                    </ul>
+                </div>
+            `;
+            
+            // Examples section
+            bodyHTML += `
+                <div class="modal-section">
+                    <div class="modal-section-title">Beispiele</div>
+                    <div class="examples-grid">
+            `;
+            
+            data.examples.forEach(example => {
+                bodyHTML += `
+                    <div class="example-card" style="border-left-color: ${data.color};">
+                        <div class="german">${example.german}</div>
+                        <div class="english">${example.english}</div>
+                    </div>
+                `;
+            });
+            
+            bodyHTML += `
+                    </div>
+                </div>
+            `;
+            
+            // Tips section
+            bodyHTML += `
+                <div class="modal-section">
+                    <div class="modal-section-title">Tipps & Tricks</div>
+                    <ul class="tips-list">
+            `;
+            
+            data.tips.forEach(tip => {
+                bodyHTML += `<li>${tip}</li>`;
+            });
+            
+            bodyHTML += `
+                    </ul>
+                </div>
+            `;
+            
+            modalBody.innerHTML = bodyHTML;
+            
+            // Show modal
+            modal.classList.add('active');
+            
+            // Animate modal content
+            gsap.from('.modal-header', {
+                duration: 0.5,
+                y: -50,
+                opacity: 0,
+                ease: "power2.out"
+            });
+            
+            gsap.from('.modal-section', {
+                duration: 0.5,
+                y: 30,
+                opacity: 0,
+                stagger: 0.2,
+                delay: 0.3,
+                ease: "power2.out"
+            });
+        }
+        
+        // Close modal
+        function closeModal() {
+            const modal = document.getElementById('prep-modal');
+            modal.classList.remove('active');
+        }
+        
+        // Initialize map
+        let map;
+        function initMap() {
+            const mapContainer = document.getElementById('map');
+            if (!mapContainer || mapContainer.children.length > 0) return;
+            
+            // Initialize map
+            map = L.map('map').setView([50.0, 10.0], 4);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add markers with preposition information
+            const locations = [
+                // NACH locations
+// NACH locations 🌍✈️
+    { name: 'Berlin 🇩🇪', lat: 52.5200, lng: 13.4050, preposition: 'nach', example: 'nach Berlin' },
+    { name: 'München 🇩🇪', lat: 48.1351, lng: 11.5820, preposition: 'nach', example: 'nach München' },
+    { name: 'Deutschland 🇩🇪', lat: 51.1657, lng: 10.4515, preposition: 'nach', example: 'nach Deutschland' },
+    { name: 'Paris 🇫🇷', lat: 48.8566, lng: 2.3522, preposition: 'nach', example: 'nach Paris' },
+    { name: 'Rom 🇮🇹', lat: 41.9028, lng: 12.4964, preposition: 'nach', example: 'nach Rom' },
+    { name: 'Wien 🇦🇹', lat: 48.2082, lng: 16.3738, preposition: 'nach', example: 'nach Wien' },
+
+    // Erweiterung 🌐
+    { name: 'Madrid 🇪🇸', lat: 40.4168, lng: -3.7038, preposition: 'nach', example: 'nach Madrid' },
+    { name: 'Barcelona 🇪🇸', lat: 41.3851, lng: 2.1734, preposition: 'nach', example: 'nach Barcelona' },
+    { name: 'Lissabon 🇵🇹', lat: 38.7169, lng: -9.1390, preposition: 'nach', example: 'nach Lissabon' },
+    { name: 'London 🇬🇧', lat: 51.5072, lng: -0.1276, preposition: 'nach', example: 'nach London' },
+    { name: 'Manchester 🏴', lat: 53.4808, lng: -2.2426, preposition: 'nach', example: 'nach Manchester' },
+    { name: 'Dublin 🇮🇪', lat: 53.3331, lng: -6.2489, preposition: 'nach', example: 'nach Dublin' },
+    { name: 'Oslo 🇳🇴', lat: 59.9139, lng: 10.7522, preposition: 'nach', example: 'nach Oslo' },
+    { name: 'Stockholm 🇸🇪', lat: 59.3293, lng: 18.0686, preposition: 'nach', example: 'nach Stockholm' },
+    { name: 'Helsinki 🇫🇮', lat: 60.1695, lng: 24.9354, preposition: 'nach', example: 'nach Helsinki' },
+    { name: 'Kopenhagen 🇩🇰', lat: 55.6761, lng: 12.5683, preposition: 'nach', example: 'nach Kopenhagen' },
+    { name: 'Amsterdam 🇳🇱', lat: 52.3676, lng: 4.9041, preposition: 'nach', example: 'nach Amsterdam' },
+    { name: 'Brüssel 🇧🇪', lat: 50.8503, lng: 4.3517, preposition: 'nach', example: 'nach Brüssel' },
+    { name: 'Luxemburg 🇱🇺', lat: 49.6117, lng: 6.1319, preposition: 'nach', example: 'nach Luxemburg' },
+
+    { name: 'New York 🗽🇺🇸', lat: 40.7128, lng: -74.0060, preposition: 'nach', example: 'nach New York' },
+    { name: 'Los Angeles 🇺🇸', lat: 34.0522, lng: -118.2437, preposition: 'nach', example: 'nach Los Angeles' },
+    { name: 'Chicago 🇺🇸', lat: 41.8781, lng: -87.6298, preposition: 'nach', example: 'nach Chicago' },
+    { name: 'Washington D.C. 🇺🇸', lat: 38.8951, lng: -77.0364, preposition: 'nach', example: 'nach Washington D.C.' },
+    { name: 'Toronto 🇨🇦', lat: 43.651070, lng: -79.347015, preposition: 'nach', example: 'nach Toronto' },
+    { name: 'Vancouver 🇨🇦', lat: 49.2827, lng: -123.1207, preposition: 'nach', example: 'nach Vancouver' },
+    { name: 'Mexiko-Stadt 🇲🇽', lat: 19.4326, lng: -99.1332, preposition: 'nach', example: 'nach Mexiko-Stadt' },
+    { name: 'Havanna 🇨🇺', lat: 23.1136, lng: -82.3666, preposition: 'nach', example: 'nach Havanna' },
+    { name: 'Rio de Janeiro 🇧🇷', lat: -22.9068, lng: -43.1729, preposition: 'nach', example: 'nach Rio de Janeiro' },
+    { name: 'São Paulo 🇧🇷', lat: -23.5505, lng: -46.6333, preposition: 'nach', example: 'nach São Paulo' },
+    { name: 'Buenos Aires 🇦🇷', lat: -34.6037, lng: -58.3816, preposition: 'nach', example: 'nach Buenos Aires' },
+    { name: 'Santiago 🇨🇱', lat: -33.4489, lng: -70.6693, preposition: 'nach', example: 'nach Santiago' },
+    { name: 'Bogotá 🇨🇴', lat: 4.7110, lng: -74.0721, preposition: 'nach', example: 'nach Bogotá' },
+    { name: 'Lima 🇵🇪', lat: -12.0464, lng: -77.0428, preposition: 'nach', example: 'nach Lima' },
+
+    { name: 'Tokio 🇯🇵', lat: 35.6895, lng: 139.6917, preposition: 'nach', example: 'nach Tokio' },
+    { name: 'Kyoto 🇯🇵', lat: 35.0116, lng: 135.7681, preposition: 'nach', example: 'nach Kyoto' },
+    { name: 'Seoul 🇰🇷', lat: 37.5665, lng: 126.9780, preposition: 'nach', example: 'nach Seoul' },
+    { name: 'Peking 🇨🇳', lat: 39.9042, lng: 116.4074, preposition: 'nach', example: 'nach Peking' },
+    { name: 'Shanghai 🇨🇳', lat: 31.2304, lng: 121.4737, preposition: 'nach', example: 'nach Shanghai' },
+    { name: 'Hongkong 🇭🇰', lat: 22.3193, lng: 114.1694, preposition: 'nach', example: 'nach Hongkong' },
+    { name: 'Taipeh 🇹🇼', lat: 25.0330, lng: 121.5654, preposition: 'nach', example: 'nach Taipeh' },
+    { name: 'Bangkok 🇹🇭', lat: 13.7563, lng: 100.5018, preposition: 'nach', example: 'nach Bangkok' },
+    { name: 'Singapur 🇸🇬', lat: 1.3521, lng: 103.8198, preposition: 'nach', example: 'nach Singapur' },
+    { name: 'Delhi 🇮🇳', lat: 28.7041, lng: 77.1025, preposition: 'nach', example: 'nach Delhi' },
+    { name: 'Mumbai 🇮🇳', lat: 19.0760, lng: 72.8777, preposition: 'nach', example: 'nach Mumbai' },
+    { name: 'Sydney 🇦🇺', lat: -33.8688, lng: 151.2093, preposition: 'nach', example: 'nach Sydney' },
+    { name: 'Melbourne 🇦🇺', lat: -37.8136, lng: 144.9631, preposition: 'nach', example: 'nach Melbourne' },
+    { name: 'Auckland 🇳🇿', lat: -36.8485, lng: 174.7633, preposition: 'nach', example: 'nach Auckland' },
+    { name: 'Kapstadt 🇿🇦', lat: -33.9249, lng: 18.4241, preposition: 'nach', example: 'nach Kapstadt' },
+    { name: 'Kairo 🇪🇬', lat: 30.0444, lng: 31.2357, preposition: 'nach', example: 'nach Kairo' },
+    { name: 'Marrakesch 🇲🇦', lat: 31.6295, lng: -7.9811, preposition: 'nach', example: 'nach Marrakesch' },
+    { name: 'Istanbul 🇹🇷', lat: 41.0082, lng: 28.9784, preposition: 'nach', example: 'nach Istanbul' },
+                
+
+    // ZU locations 🏃‍♂️➡️🏥🍽️
+
+     // Alltägliche Orte
+    { name: 'Arzt 🩺', lat: 48.1351, lng: 11.5820, preposition: 'zu', example: 'zum Arzt' },           // München
+    { name: 'Post 📮', lat: 50.1109, lng: 8.6821, preposition: 'zu', example: 'zur Post' },           // Frankfurt
+    { name: 'Bahnhof 🚉', lat: 47.3769, lng: 8.5417, preposition: 'zu', example: 'zum Bahnhof' },     // Zürich
+    { name: 'Schule 🏫', lat: 51.2277, lng: 6.7735, preposition: 'zu', example: 'zur Schule' },       // Düsseldorf
+    { name: 'Arbeit 💼', lat: 48.2082, lng: 16.3738, preposition: 'zu', example: 'zur Arbeit' },       // Wien
+    { name: 'Supermarkt 🛒', lat: 53.5511, lng: 9.9937, preposition: 'zu', example: 'zum Supermarkt' }, // Hamburg
+
+    // Erweiterung: Alltag
+    { name: 'Apotheke 💊', lat: 45.4642, lng: 9.1900, preposition: 'zu', example: 'zur Apotheke' },   // Mailand
+    { name: 'Bäckerei 🥐', lat: 48.8566, lng: 2.3522, preposition: 'zu', example: 'zur Bäckerei' },  // Paris
+    { name: 'Metzger 🥩', lat: 50.9375, lng: 6.9603, preposition: 'zu', example: 'zum Metzger' },    // Köln
+    { name: 'Friseur 💇‍♀️', lat: 41.9028, lng: 12.4964, preposition: 'zu', example: 'zum Friseur' }, // Rom
+    { name: 'Zahnarzt 🦷', lat: 40.7128, lng: -74.0060, preposition: 'zu', example: 'zum Zahnarzt' },// New York
+    { name: 'Polizei 🚔', lat: 52.2297, lng: 21.0122, preposition: 'zu', example: 'zur Polizei' },   // Warschau
+    { name: 'Feuerwehr 🚒', lat: 59.3293, lng: 18.0686, preposition: 'zu', example: 'zur Feuerwehr' }, // Stockholm
+    { name: 'Bank 🏦', lat: 52.3676, lng: 4.9041, preposition: 'zu', example: 'zur Bank' },          // Amsterdam
+    { name: 'Notar 📜', lat: 35.6895, lng: 139.6917, preposition: 'zu', example: 'zum Notar' },      // Tokyo
+    { name: 'Anwalt ⚖️', lat: 55.7558, lng: 37.6173, preposition: 'zu', example: 'zum Anwalt' },     // Moskau
+    { name: 'Freund 👬', lat: 37.7749, lng: -122.4194, preposition: 'zu', example: 'zu meinem Freund' }, // San Francisco
+    { name: 'Familie 👨‍👩‍👧', lat: 34.0522, lng: -118.2437, preposition: 'zu', example: 'zur Familie' }, // Los Angeles
+    { name: 'Kollegen 👔', lat: 35.6762, lng: 139.6503, preposition: 'zu', example: 'zu den Kollegen' }, // Japan
+
+    // Freizeitorte
+    { name: 'Fitnessstudio 🏋️', lat: 25.276987, lng: 55.296249, preposition: 'zu', example: 'zum Fitnessstudio' }, // Dubai
+    { name: 'Sportplatz ⚽', lat: -23.5505, lng: -46.6333, preposition: 'zu', example: 'zum Sportplatz' },      // São Paulo
+    { name: 'Stadion 🏟️', lat: -34.6037, lng: -58.3816, preposition: 'zu', example: 'zum Stadion' },           // Buenos Aires
+    { name: 'Club 🎶', lat: 51.5074, lng: -0.1278, preposition: 'zu', example: 'zum Club' },                   // London
+    { name: 'Restaurant 🍽️', lat: 39.9042, lng: 116.4074, preposition: 'zu', example: 'zum Restaurant' },      // Peking
+    { name: 'Café ☕', lat: -33.8688, lng: 151.2093, preposition: 'zu', example: 'zum Café' },                  // Sydney
+    { name: 'Bar 🍸', lat: 19.4326, lng: -99.1332, preposition: 'zu', example: 'zur Bar' },                    // Mexiko-Stadt
+    { name: 'Museum 🖼️', lat: 30.0444, lng: 31.2357, preposition: 'zu', example: 'zum Museum' },              // Kairo
+    { name: 'Theater 🎭', lat: 41.3851, lng: 2.1734, preposition: 'zu', example: 'zum Theater' },              // Barcelona
+    { name: 'Oper 🎼', lat: 38.7169, lng: -9.1390, preposition: 'zu', example: 'zur Oper' },                   // Lissabon
+    { name: 'Zoo 🦓', lat: 13.7563, lng: 100.5018, preposition: 'zu', example: 'zum Zoo' },                    // Bangkok
+    { name: 'Aquarium 🐠', lat: 1.3521, lng: 103.8198, preposition: 'zu', example: 'zum Aquarium' },           // Singapur
+
+    // Bildungsorte
+    { name: 'Universität 🎓', lat: 49.3988, lng: 8.6724, preposition: 'zu', example: 'zur Universität' },       // Heidelberg
+    { name: 'Bibliothek 📚', lat: 60.1699, lng: 24.9384, preposition: 'zu', example: 'zur Bibliothek' },       // Helsinki
+    { name: 'Kindergarten 🧸', lat: 55.9533, lng: -3.1883, preposition: 'zu', example: 'zum Kindergarten' },   // Edinburgh
+    { name: 'Professor 👨‍🏫', lat: 43.6532, lng: -79.3832, preposition: 'zu', example: 'zum Professor' },      // Toronto
+    { name: 'Kursraum 🖊️', lat: 35.6895, lng: 139.6917, preposition: 'zu', example: 'zum Kursraum' },          // Tokyo
+
+    // Shopping & Alltag
+    { name: 'Einkaufszentrum 🛍️', lat: 25.7617, lng: -80.1918, preposition: 'zu', example: 'zum Einkaufszentrum' }, // Miami
+    { name: 'Tankstelle ⛽', lat: 52.2298, lng: 21.0118, preposition: 'zu', example: 'zur Tankstelle' },        // Warschau
+    { name: 'Werkstatt 🔧', lat: 59.9139, lng: 10.7522, preposition: 'zu', example: 'zur Werkstatt' },         // Oslo
+    { name: 'Gärtner 🌱', lat: -26.2041, lng: 28.0473, preposition: 'zu', example: 'zum Gärtner' },            // Johannesburg
+    { name: 'Nachbarn 🏡', lat: 35.6762, lng: 139.6503, preposition: 'zu', example: 'zu den Nachbarn' },       // Tokio
+    { name: 'Vermieter 🏘️', lat: -36.8485, lng: 174.7633, preposition: 'zu', example: 'zum Vermieter' },      // Auckland
+
+    // Offizielle Stellen
+    { name: 'Bürgeramt 🏛️', lat: 52.5200, lng: 13.4050, preposition: 'zu', example: 'zum Bürgeramt' },        // Berlin
+    { name: 'Finanzamt 💰', lat: 50.1109, lng: 8.6821, preposition: 'zu', example: 'zum Finanzamt' },          // Frankfurt
+    { name: 'Jobcenter 🗂️', lat: 51.0504, lng: 13.7373, preposition: 'zu', example: 'zum Jobcenter' },        // Dresden
+    { name: 'Botschaft 🏳️', lat: 38.9072, lng: -77.0369, preposition: 'zu', example: 'zur Botschaft' },       // Washington D.C.
+    { name: 'Konsulat 🛂', lat: 35.6895, lng: 139.6917, preposition: 'zu', example: 'zum Konsulat' }    ,
+
+    // IN locations 🌍🏞️  🏙️
+                
+    // Länder mit Artikel
+    { name: 'Schweiz 🇨🇭', lat: 46.8182, lng: 8.2275, preposition: 'in', example: 'in die Schweiz' },
+    { name: 'USA 🇺🇸', lat: 39.8283, lng: -98.5795, preposition: 'in', example: 'in die USA' },
+    { name: 'Türkei 🇹🇷', lat: 38.9637, lng: 35.2433, preposition: 'in', example: 'in die Türkei' },
+    { name: 'Niederlande 🇳🇱', lat: 52.1326, lng: 5.2913, preposition: 'in', example: 'in die Niederlande' },
+    { name: 'Dominikanische Republik 🇩🇴', lat: 18.7357, lng: -70.1627, preposition: 'in', example: 'in die Dominikanische Republik' },
+    { name: 'Philippinen 🇵🇭', lat: 13.4125, lng: 122.5621, preposition: 'in', example: 'in die Philippinen' },
+    { name: 'Malediven 🏝️', lat: 3.2028, lng: 73.2207, preposition: 'in', example: 'in die Malediven' },
+    { name: 'Vereinigte Arabische Emirate 🏜️', lat: 23.4241, lng: 53.8478, preposition: 'in', example: 'in die VAE' },
+    { name: 'Slowakei 🇸🇰', lat: 48.6690, lng: 19.6990, preposition: 'in', example: 'in die Slowakei' },
+    { name: 'Tschechische Republik 🇨🇿', lat: 49.8175, lng: 15.4730, preposition: 'in', example: 'in die Tschechische Republik' },
+    { name: 'Slowenien 🇸🇮', lat: 46.1512, lng: 14.9955, preposition: 'in', example: 'in die Slowenien' },
+    { name: 'Ukraine 🇺🇦', lat: 48.3794, lng: 31.1656, preposition: 'in', example: 'in die Ukraine' },
+    { name: 'Mongolei 🇲🇳', lat: 46.8625, lng: 103.8467, preposition: 'in', example: 'in die Mongolei' },
+    { name: 'Armenien 🇦🇲', lat: 40.0691, lng: 45.0382, preposition: 'in', example: 'in das Armenien' },
+    { name: 'Ägypten 🇪🇬', lat: 26.8206, lng: 30.8025, preposition: 'in', example: 'in das Ägypten' },
+
+    // Städte / Stadtbereiche
+    { name: 'Stadt 🏙️', lat: 50.1109, lng: 8.6821, preposition: 'in', example: 'in die Stadt' },   // Frankfurt
+    { name: 'Altstadt 🏰', lat: 48.1351, lng: 11.5820, preposition: 'in', example: 'in die Altstadt' }, // München
+    { name: 'Innenstadt 🏢', lat: 47.3769, lng: 8.5417, preposition: 'in', example: 'in die Innenstadt' }, // Zürich
+    { name: 'Vorstadt 🏘️', lat: 51.2277, lng: 6.7735, preposition: 'in', example: 'in die Vorstadt' }, // Düsseldorf
+
+    // Gebäude & Innenräume
+    { name: 'Kino 🎬', lat: 40.7128, lng: -74.0060, preposition: 'in', example: 'ins Kino' },           // New York
+    { name: 'Wohnung 🏠', lat: 41.9028, lng: 12.4964, preposition: 'in', example: 'in die Wohnung' },   // Rom
+    { name: 'Haus 🏡', lat: 53.5511, lng: 9.9937, preposition: 'in', example: 'ins Haus' },             // Hamburg
+    { name: 'Zimmer 🛏️', lat: 34.0522, lng: -118.2437, preposition: 'in', example: 'ins Zimmer' },     // Los Angeles
+    { name: 'Küche 🍳', lat: 35.6762, lng: 139.6503, preposition: 'in', example: 'in die Küche' },      // Tokio
+    { name: 'Bad 🚿', lat: 59.3293, lng: 18.0686, preposition: 'in', example: 'ins Bad' },              // Stockholm
+    { name: 'Garage 🚗', lat: -33.8688, lng: 151.2093, preposition: 'in', example: 'in die Garage' },  // Sydney
+    { name: 'Keller 🕯️', lat: 43.6532, lng: -79.3832, preposition: 'in', example: 'in den Keller' },   // Toronto
+    { name: 'Büro 🖥️', lat: -37.8136, lng: 144.9631, preposition: 'in', example: 'ins Büro' },         // Melbourne
+    { name: 'Klassenzimmer 📖', lat: 51.5074, lng: -0.1278, preposition: 'in', example: 'ins Klassenzimmer' }, // London
+    { name: 'Turnhalle 🤸', lat: 19.4326, lng: -99.1332, preposition: 'in', example: 'in die Turnhalle' }, // Mexiko-Stadt
+    { name: 'Bibliothek 📚', lat: 60.1699, lng: 24.9384, preposition: 'in', example: 'in die Bibliothek' }, // Helsinki
+    { name: 'Universität 🎓', lat: 49.3988, lng: 8.6724, preposition: 'in', example: 'in die Universität' }, // Heidelberg
+    { name: 'Krankenhaus 🏥', lat: 30.0444, lng: 31.2357, preposition: 'in', example: 'ins Krankenhaus' }, // Kairo
+    { name: 'Café ☕', lat: -22.9068, lng: -43.1729, preposition: 'in', example: 'ins Café' },           // Rio
+    { name: 'Berge 🏔️', lat: 46.8000, lng: 10.8000, preposition: 'in', example: 'in die Berge' },     // Alpen
+    { name: 'Wüste 🏜️', lat: 24.7743, lng: 46.7386, preposition: 'in', example: 'in die Wüste' },     // Saudi-Arabien
+    { name: 'Insel 🏝️', lat: -17.7134, lng: 178.0650, preposition: 'in', example: 'in die Inselgruppe Fiji' }, 
+    { name: 'Dschungel 🌴', lat: -3.4653, lng: -62.2159, preposition: 'in', example: 'in den Dschungel' }, // Amazonas
+    { name: 'Tal ⛰️', lat: 27.9878, lng: 86.9250, preposition: 'in', example: 'ins Tal' },
+                
+                // AUF locations
+       // Inseln 🇪🇺
+    { name: 'Mallorca 🏖️', lat: 39.6953, lng: 3.0176, preposition: 'auf', example: 'auf Mallorca' },         // Spanien
+    { name: 'Sylt 🌊', lat: 54.9075, lng: 8.3424, preposition: 'auf', example: 'auf Sylt' },                 // Deutschland
+    { name: 'Rügen 🏝️', lat: 54.4186, lng: 13.1014, preposition: 'auf', example: 'auf Rügen' },             // Deutschland
+    { name: 'Hawaii 🌺', lat: 21.3069, lng: -157.8583, preposition: 'auf', example: 'auf Hawaii' },          // USA
+    { name: 'Bali 🌴', lat: -8.3405, lng: 115.0920, preposition: 'auf', example: 'auf Bali' },               // Indonesien
+    { name: 'Island ❄️', lat: 64.9631, lng: -19.0208, preposition: 'auf', example: 'auf Island' },           // Island
+    { name: 'Madagaskar 🐒', lat: -18.7669, lng: 46.8691, preposition: 'auf', example: 'auf Madagaskar' },   // Afrika
+    { name: 'Kuba 🇨🇺', lat: 21.5218, lng: -77.7812, preposition: 'auf', example: 'auf Kuba' },              // Karibik
+    { name: 'Sri Lanka 🐘', lat: 7.8731, lng: 80.7718, preposition: 'auf', example: 'auf Sri Lanka' },       // Asien
+    { name: 'Grönland 🧊', lat: 71.7069, lng: -42.6043, preposition: 'auf', example: 'auf Grönland' },       // Arktis
+    { name: 'Sumatra 🇮🇩', lat: -0.5897, lng: 101.3431, preposition: 'auf', example: 'auf Sumatra' },        // Indonesien
+    { name: 'Sizilien 🍋', lat: 37.5999, lng: 14.0154, preposition: 'auf', example: 'auf Sizilien' },        // Italien
+    { name: 'Kreta ⛲', lat: 35.2401, lng: 24.8093, preposition: 'auf', example: 'auf Kreta' },               // Griechenland
+    { name: 'Zypern 🇨🇾', lat: 35.1264, lng: 33.4299, preposition: 'auf', example: 'auf Zypern' },           // Mittelmeer
+    { name: 'Philippinen 🏝️', lat: 13.4125, lng: 122.5621, preposition: 'auf', example: 'auf den Philippinen' }, // Inselgruppe
+
+    // Veranstaltungen 🎉
+    { name: 'Markt 🛒', lat: 48.8566, lng: 2.3522, preposition: 'auf', example: 'auf den Markt' },           // Paris
+    { name: 'Party 🎉', lat: 40.7128, lng: -74.0060, preposition: 'auf', example: 'auf eine Party' },        // New York
+    { name: 'Konzert 🎶', lat: 51.5074, lng: -0.1278, preposition: 'auf', example: 'auf ein Konzert' },      // London
+    { name: 'Hochzeit 💒', lat: 52.2297, lng: 21.0122, preposition: 'auf', example: 'auf einer Hochzeit' },  // Warschau
+    { name: 'Geburtstagsfeier 🎂', lat: 41.9028, lng: 12.4964, preposition: 'auf', example: 'auf einer Geburtstagsfeier' }, // Rom
+    { name: 'Demonstration ✊', lat: 50.1109, lng: 8.6821, preposition: 'auf', example: 'auf einer Demonstration' }, // Frankfurt
+    { name: 'Messe 🏢', lat: 49.0097, lng: 2.5479, preposition: 'auf', example: 'auf der Messe' },           // Paris Nähe Messegelände
+    { name: 'Konferenz 🎤', lat: 38.7169, lng: -9.1390, preposition: 'auf', example: 'auf einer Konferenz' }, // Lissabon
+    { name: 'Ausstellung 🖼️', lat: 41.3851, lng: 2.1734, preposition: 'auf', example: 'auf einer Ausstellung' }, // Barcelona
+    { name: 'Festival 🎵', lat: 34.0522, lng: -118.2437, preposition: 'auf', example: 'auf einem Festival' }, // Los Angeles
+    { name: 'Oktoberfest 🍺', lat: 48.1351, lng: 11.5820, preposition: 'auf', example: 'auf dem Oktoberfest' }, // München
+    { name: 'Weihnachtsmarkt 🎄', lat: 50.9375, lng: 6.9603, preposition: 'auf', example: 'auf dem Weihnachtsmarkt' }, // Köln
+    { name: 'Sportveranstaltung 🏅', lat: 35.6895, lng: 139.6917, preposition: 'auf', example: 'auf einer Sportveranstaltung' }, // Tokio
+
+    // Flächen / Plätze 🏟️
+    { name: 'Spielplatz 🛝', lat: 49.2827, lng: -123.1207, preposition: 'auf', example: 'auf dem Spielplatz' }, // Vancouver
+    { name: 'Hof 🏡', lat: 47.3769, lng: 8.5417, preposition: 'auf', example: 'auf dem Hof' },                 // Zürich
+    { name: 'Straße 🛣️', lat: 53.5511, lng: 9.9937, preposition: 'auf', example: 'auf der Straße' },          // Hamburg
+    { name: 'Brücke 🌉', lat: 25.276987, lng: 55.296249, preposition: 'auf', example: 'auf der Brücke' },      // Dubai
+    { name: 'Platz 🏛️', lat: 55.7558, lng: 37.6173, preposition: 'auf', example: 'auf dem Platz' },           // Moskau
+    { name: 'Parkplatz 🅿️', lat: -33.8688, lng: 151.2093, preposition: 'auf', example: 'auf dem Parkplatz' }, // Sydney
+    { name: 'Dach 🏠', lat: 35.6762, lng: 139.6503, preposition: 'auf', example: 'auf dem Dach' },            // Tokio
+    { name: 'Bühne 🎤', lat: 37.7749, lng: -122.4194, preposition: 'auf', example: 'auf der Bühne' },         // San Francisco
+    { name: 'Terrasse 🍷', lat: 19.4326, lng: -99.1332, preposition: 'auf', example: 'auf der Terrasse' },    // Mexiko-Stadt
+    { name: 'Wiese 🌼', lat: -22.9068, lng: -43.1729, preposition: 'auf', example: 'auf der Wiese' },         // Rio de Janeiro
+    { name: 'Farm 🚜', lat: -26.2041, lng: 28.0473, preposition: 'auf', example: 'auf der Farm' },            // Johannesburg
+    { name: 'Marktplatz 🏘️', lat: 59.3293, lng: 18.0686, preposition: 'auf', example: 'auf dem Marktplatz' }, // Stockholm
+    { name: 'Spielwiese ⚽', lat: 35.6895, lng: 139.6917, preposition: 'auf', example: 'auf der Spielwiese' },// Tokyo
+    { name: 'Bauernhof 🐄', lat: 43.6532, lng: -79.3832, preposition: 'auf', example: 'auf dem Bauernhof' },  // Toronto
+    { name: 'Feld 🌾', lat: 60.1699, lng: 24.9384, preposition: 'auf', example: 'auf dem Feld' },             // Helsinki
+    { name: 'Amt 🗂️', lat: 51.0504, lng: 13.7373, preposition: 'auf', example: 'auf dem Amt' },              // Dresden
+    { name: 'Postamt 📯', lat: 52.5200, lng: 13.4050, preposition: 'auf', example: 'auf dem Postamt' }   ,     // Berlin
+                
+                // AN locations
+   // Wasser allgemein
+    { name: 'Meer 🌊', lat: 41.9028, lng: 12.4964, preposition: 'an', example: 'ans Meer' },          // Italien-Mittelmeer
+    { name: 'See 🛶', lat: 47.3769, lng: 8.5417, preposition: 'an', example: 'an den See' },          // Schweiz Nähe Zürichsee
+    { name: 'Fluss (Rhein) 🏞️', lat: 50.1109, lng: 8.6821, preposition: 'an', example: 'an den Rhein' }, // Frankfurt
+    { name: 'Grenze 🚧', lat: 48.1351, lng: 11.5820, preposition: 'an', example: 'an die Grenze' },   // München Nähe Alpen
+    { name: 'Wand 🧱', lat: 52.5200, lng: 13.4050, preposition: 'an', example: 'an die Wand' },       // Berlin
+    { name: 'Küste 🏖️', lat: 53.5511, lng: 9.9937, preposition: 'an', example: 'an die Küste' },     // Hamburg Elbküste
+
+    // Seen weltweit
+    { name: 'Genfersee 🇨🇭', lat: 46.4542, lng: 6.5876, preposition: 'an', example: 'an den Genfersee' },
+    { name: 'Bodensee 🇩🇪🇨🇭🇦🇹', lat: 47.5800, lng: 9.4700, preposition: 'an', example: 'an den Bodensee' },
+    { name: 'Gardasee 🇮🇹', lat: 45.6049, lng: 10.6396, preposition: 'an', example: 'an den Gardasee' },
+    { name: 'Chiemsee 🇩🇪', lat: 47.8800, lng: 12.3700, preposition: 'an', example: 'an den Chiemsee' },
+    { name: 'Plattensee 🇭🇺', lat: 46.8300, lng: 17.7200, preposition: 'an', example: 'an den Plattensee' },
+    { name: 'Victoria-See 🌍', lat: -1.0000, lng: 33.0000, preposition: 'an', example: 'an den Victoriasee' },
+    { name: 'Baikalsee 🇷🇺', lat: 53.55, lng: 108.15, preposition: 'an', example: 'an den Baikalsee' },
+    { name: 'Ontariosee 🇨🇦', lat: 43.4500, lng: -79.3500, preposition: 'an', example: 'an den Ontariosee' },
+    { name: 'Michigansee 🇺🇸', lat: 44.0000, lng: -87.0000, preposition: 'an', example: 'an den Michigansee' },
+
+    // Flüsse
+    { name: 'Donau 🌊', lat: 48.2167, lng: 16.3731, preposition: 'an', example: 'an die Donau' },      // Wien
+    { name: 'Elbe 🚢', lat: 53.55, lng: 10.00, preposition: 'an', example: 'an die Elbe' },            // Hamburg
+    { name: 'Spree ⛵', lat: 52.5200, lng: 13.4050, preposition: 'an', example: 'an die Spree' },      // Berlin
+    { name: 'Themse 🇬🇧', lat: 51.5074, lng: -0.1278, preposition: 'an', example: 'an die Themse' },   // London
+    { name: 'Seine 🇫🇷', lat: 48.8566, lng: 2.3522, preposition: 'an', example: 'an die Seine' },      // Paris
+    { name: 'Nil 🇪🇬', lat: 30.0444, lng: 31.2357, preposition: 'an', example: 'an den Nil' },         // Kairo
+    { name: 'Amazonas 🇧🇷', lat: -3.4653, lng: -62.2159, preposition: 'an', example: 'an den Amazonas' }, // Brasilien
+    { name: 'Mekong 🇹🇭', lat: 15.0000, lng: 105.0000, preposition: 'an', example: 'an den Mekong' },  // Südostasien
+    { name: 'Ganges 🇮🇳', lat: 25.3176, lng: 82.9739, preposition: 'an', example: 'an den Ganges' },   // Indien
+    { name: 'Mississippi 🇺🇸', lat: 35.0000, lng: -90.0000, preposition: 'an', example: 'an den Mississippi' }, // USA
+
+    // Küsten & Meere
+    { name: 'Nordsee 🌊', lat: 56.0000, lng: 3.0000, preposition: 'an', example: 'an die Nordsee' },
+    { name: 'Ostsee 🌊', lat: 55.0000, lng: 15.0000, preposition: 'an', example: 'an die Ostsee' },
+    { name: 'Atlantik 🌊', lat: 35.0, lng: -25.0, preposition: 'an', example: 'an den Atlantik' },        // Azoren Nähe
+    { name: 'Pazifik 🌊', lat: -15.0, lng: -150.0, preposition: 'an', example: 'an den Pazifik' },        // Polynesien
+    { name: 'Indischer Ozean 🌊', lat: -20.0, lng: 80.0, preposition: 'an', example: 'an den Indischen Ozean' },
+    { name: 'Mittelmeer 🌊', lat: 35.0, lng: 18.0, preposition: 'an', example: 'ans Mittelmeer' },
+    { name: 'Schwarzes Meer 🌊', lat: 43.0, lng: 34.0, preposition: 'an', example: 'ans Schwarze Meer' },
+    { name: 'Rotes Meer 🌊', lat: 20.0, lng: 38.0, preposition: 'an', example: 'ans Rote Meer' },
+
+    // Vertikale / Flächen 🧱
+    { name: 'Tafel 🖊️', lat: 51.0504, lng: 13.7373, preposition: 'an', example: 'an die Tafel schreiben' }, // Dresden
+    { name: 'Tür 🚪', lat: 50.9375, lng: 6.9603, preposition: 'an', example: 'an die Tür klopfen' },        // Köln
+    { name: 'Fenster 🪟', lat: 48.2082, lng: 16.3738, preposition: 'an', example: 'ans Fenster gehen' },    // Wien
+    { name: 'Mauer 🧱', lat: 40.4168, lng: -3.7038, preposition: 'an', example: 'an die Mauer' },           // Madrid z.B. Hausmauer
+    { name: 'Leinwand 🎥', lat: 45.4642, lng: 9.1900, preposition: 'an', example: 'an die Leinwand' },      // Mailand Kino
+    { name: 'Spiegel 🪞', lat: 59.3293, lng: 18.0686, preposition: 'an', example: 'an den Spiegel' },       // Stockholm
+    { name: 'Computer 💻', lat: 37.7749, lng: -122.4194, preposition: 'an', example: 'am Computer arbeiten' }, // San Francisco
+    { name: 'Telefon ☎️', lat: 34.0522, lng: -118.2437, preposition: 'an', example: 'am Telefon sein' },   // Los Angeles
+
+    // Öffentliche Punkte 📍
+    { name: 'Haltestelle 🚌', lat: 49.2827, lng: -123.1207, preposition: 'an', example: 'an die Haltestelle' }, // Vancouver
+    { name: 'Tankstelle ⛽', lat: 19.4326, lng: -99.1332, preposition: 'an', example: 'an die Tankstelle' },   // Mexiko-Stadt
+    { name: 'Kreuzung 🚦', lat: 35.6895, lng: 139.6917, preposition: 'an', example: 'an die Kreuzung' },      // Tokio
+    { name: 'Ecke ↗️', lat: 43.6532, lng: -79.3832, preposition: 'an', example: 'an die Ecke gehen' },       // Toronto
+    { name: 'Bushaltestelle 🚏', lat: -33.8688, lng: 151.2093, preposition: 'an', example: 'an die Bushaltestelle' }, // Sydney
+            ];
+            
+            locations.forEach(location => {
+                // Determine color based on preposition
+                let color;
+                switch(location.preposition) {
+                    case 'nach': color = '#8b5cf6'; break;
+                    case 'zu': color = '#ec4899'; break;
+                    case 'in': color = '#3b82f6'; break;
+                    case 'auf': color = '#f59e0b'; break;
+                    case 'an': color = '#10b981'; break;
+                    default: color = '#6b7280';
+                }
+                
+                // Create custom icon
+                const customIcon = L.divIcon({
+                    html: `<div style="background-color: ${color}; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">${location.preposition.charAt(0).toUpperCase()}</div>`,
+                    iconSize: [30, 30],
+                    className: 'custom-marker'
+                });
+                
+                // Add marker
+                const marker = L.marker([location.lat, location.lng], { icon: customIcon }).addTo(map);
+                marker.bindPopup(`<b>${location.name}</b><br>${location.example}`);
+            });
+        }
+        
+        // Animation functions
+// Enhanced Animation functions with GSAP
+function animatePreposition(preposition) {
+    const obj = document.getElementById('animation-obj');
+    const box = document.getElementById('animation-box');
+    const examplesDiv = document.getElementById('animation-examples');
+    
+    // Reset object position and style
+    gsap.set(obj, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        rotation: 0
+    });
+    
+    // Remove previous backgrounds
+    box.style.backgroundImage = "none";
+    box.innerHTML = ""; // Clear any previous SVG elements
+    
+    // Clear previous examples
+    examplesDiv.innerHTML = "";
+    
+    // Add title for the animation
+    const title = document.createElement('h3');
+    title.style.color = "white";
+    title.style.marginBottom = "1rem";
+    title.textContent = `Beispiele für "${preposition.toUpperCase()}":`;
+    examplesDiv.appendChild(title);
+    
+    // Add examples list
+    const examplesList = document.createElement('div');
+    examplesList.className = "examples-list";
+    
+    if (animationExamples[preposition]) {
+        animationExamples[preposition].forEach(example => {
+            const exampleItem = document.createElement('div');
+            exampleItem.style.marginBottom = "0.8rem";
+            exampleItem.style.padding = "0.8rem";
+            exampleItem.style.backgroundColor = "rgba(255, 255, 255, 0.9)";
+            exampleItem.style.borderRadius = "8px";
+            exampleItem.innerHTML = `
+                <div style="font-weight: bold; color: var(--primary);">${example.german}</div>
+                <div style="color: var(--text); font-size: 0.9rem;">${example.azerbaijani}</div>
+            `;
+            examplesList.appendChild(exampleItem);
+        });
+    }
+    
+    examplesDiv.appendChild(examplesList);
+    
+    // Set emoji for animation object
+    let emoji = "🚶‍♂️"; // Default walking person
+    let destinationEmoji = "";
+    let sceneElements = "";
+    
+    // Different animations for each preposition
+    if (preposition === 'in') {
+        emoji = "🚶‍♂️"; // Person walking
+        destinationEmoji = "🏢"; // Building
+        
+        // Create scene with building and person
+        sceneElements = `
+            <svg width="100%" height="100%" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <!-- Building -->
+                <rect x="80" y="80" width="140" height="140" fill="#e0f2fe" stroke="#0284c7" stroke-width="4" rx="10"/>
+                <!-- Door -->
+                <rect x="140" y="180" width="30" height="40" fill="#0284c7" rx="5"/>
+                <!-- Building emoji -->
+                <text x="150" y="140" font-size="40" text-anchor="middle" dominant-baseline="middle">🏢</text>
+                <!-- Path -->
+                <path d="M 50 250 L 140 220" stroke="#94a3b8" stroke-width="6" fill="none" stroke-dasharray="8,4"/>
+            </svg>
+        `;
+        
+        box.innerHTML = sceneElements;
+        
+        // Create timeline for animation
+        const tl = gsap.timeline();
+        
+        // First, person walks to the door
+        tl.to(obj, {
+            duration: 1.5,
+            x: 110,
+            y: 140,
+            ease: "power2.inOut",
+            onStart: () => {
+                obj.innerHTML = emoji;
+                obj.style.fontSize = "30px";
+                obj.style.width = "50px";
+                obj.style.height = "50px";
+                obj.style.display = "flex";
+                obj.style.alignItems = "center";
+                obj.style.justifyContent = "center";
+                obj.style.borderRadius = "50%";
+                obj.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
+                obj.style.boxShadow = "0 4px 8px rgba(0,0,0,0.2)";
+            }
+        })
+        // Then, person enters the building (shrinks and disappears)
+        .to(obj, {
+            duration: 0.8,
+            scale: 0.3,
+            opacity: 0.5,
+            ease: "power2.inOut"
+        })
+        // Finally, reset inside the building
+        .to(obj, {
+            duration: 0.5,
+            x: 130,
+            y: 130,
+            scale: 0.8,
+            opacity: 1,
+            ease: "power2.inOut",
+            onComplete: () => {
+                obj.innerHTML = "😊";
+            }
+        });
+        
+    } else if (preposition === 'auf') {
+        emoji = "📦"; // Box
+        destinationEmoji = "🪑"; // Chair/Table
+        
+        // Create scene with table and box
+        sceneElements = `
+            <svg width="100%" height="100%" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <!-- Table -->
+                <rect x="50" y="200" width="200" height="20" fill="#a0522d" stroke="#331a00" stroke-width="4" rx="10"/>
+                <!-- Table legs -->
+                <rect x="70" y="220" width="15" height="40" fill="#331a00"/>
+                <rect x="215" y="220" width="15" height="40" fill="#331a00"/>
+                <!-- Table emoji -->
+                <text x="150" y="190" font-size="40" text-anchor="middle" dominant-baseline="middle">🪑</text>
+                <!-- Falling path -->
+                <path d="M 150 50 L 150 180" stroke="#94a3b8" stroke-width="6" fill="none" stroke-dasharray="8,4"/>
+            </svg>
+        `;
+        
+        box.innerHTML = sceneElements;
+        
+        // Create timeline for animation
+        const tl = gsap.timeline();
+        
+        // First, box falls from above
+        tl.to(obj, {
+            duration: 0.5,
+            y: 50,
+            ease: "none",
+            onStart: () => {
+                obj.innerHTML = emoji;
+                obj.style.fontSize = "30px";
+                obj.style.width = "50px";
+                obj.style.height = "50px";
+                obj.style.display = "flex";
+                obj.style.alignItems = "center";
+                obj.style.justifyContent = "center";
+                obj.style.borderRadius = "10px";
+                obj.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
+                obj.style.boxShadow = "0 4px 8px rgba(0,0,0,0.2)";
+            }
+        })
+        // Then, box bounces on the table
+        .to(obj, {
+            duration: 0.8,
+            y: 170,
+            ease: "bounce.out"
+        })
+        // Finally, box settles on the table
+        .to(obj, {
+            duration: 0.5,
+            y: 175,
+            ease: "power2.out"
+        });
+        
+    } else if (preposition === 'an') {
+        emoji = "🖼️"; // Picture
+        destinationEmoji = "🪟"; // Window
+        
+        // Create scene with wall and picture
+        sceneElements = `
+            <svg width="100%" height="100%" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <!-- Wall -->
+                <rect x="0" y="0" width="300" height="300" fill="#fef3c7" stroke="#d97706" stroke-width="8"/>
+                <!-- Window -->
+                <rect x="100" y="80" width="100" height="100" fill="#dbeafe" stroke="#1d4ed8" stroke-width="6" rx="10"/>
+                <!-- Window emoji -->
+                <text x="150" y="130" font-size="40" text-anchor="middle" dominant-baseline="middle">🪟</text>
+                <!-- Hanging path -->
+                <path d="M 50 150 L 100 130" stroke="#94a3b8" stroke-width="6" fill="none" stroke-dasharray="8,4"/>
+            </svg>
+        `;
+        
+        box.innerHTML = sceneElements;
+        
+        // Create timeline for animation
+        const tl = gsap.timeline();
+        
+        // First, picture moves to the wall
+        tl.to(obj, {
+            duration: 1.2,
+            x: 80,
+            y: 110,
+            ease: "power2.inOut",
+            onStart: () => {
+                obj.innerHTML = emoji;
+                obj.style.fontSize = "30px";
+                obj.style.width = "50px";
+                obj.style.height = "50px";
+                obj.style.display = "flex";
+                obj.style.alignItems = "center";
+                obj.style.justifyContent = "center";
+                obj.style.borderRadius = "5px";
+                obj.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
+                obj.style.boxShadow = "0 4px 8px rgba(0,0,0,0.2)";
+            }
+        })
+        // Then, picture tilts to hang properly
+        .to(obj, {
+            duration: 0.5,
+            rotation: 5,
+            ease: "power2.inOut"
+        });
+        
+    } else if (preposition === 'nach') {
+        emoji = "🚶‍♂️"; // Person walking
+        destinationEmoji = "🏠"; // House
+        
+        // Create scene with path and house
+        sceneElements = `
+            <svg width="100%" height="100%" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <!-- House -->
+                <rect x="200" y="150" width="80" height="80" fill="#dcfce7" stroke="#16a34a" stroke-width="4" rx="10"/>
+                <!-- Roof -->
+                <polygon points="190,150 290,150 240,100" fill="#16a34a"/>
+                <!-- House emoji -->
+                <text x="240" y="190" font-size="40" text-anchor="middle" dominant-baseline="middle">🏠</text>
+                <!-- Path -->
+                <path d="M 50 250 Q 150 150 220 180" stroke="#94a3b8" stroke-width="8" fill="none" stroke-dasharray="10,5"/>
+            </svg>
+        `;
+        
+        box.innerHTML = sceneElements;
+        
+        // Create timeline for animation
+        const tl = gsap.timeline();
+        
+        // First, person starts walking
+        tl.to(obj, {
+            duration: 0.5,
+            x: 30,
+            y: 220,
+            ease: "power2.inOut",
+            onStart: () => {
+                obj.innerHTML = emoji;
+                obj.style.fontSize = "30px";
+                obj.style.width = "50px";
+                obj.style.height = "50px";
+                obj.style.display = "flex";
+                obj.style.alignItems = "center";
+                obj.style.justifyContent = "center";
+                obj.style.borderRadius = "50%";
+                obj.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
+                obj.style.boxShadow = "0 4px 8px rgba(0,0,0,0.2)";
+            }
+        })
+        // Then, person follows the curved path
+        .to(obj, {
+            duration: 1.5,
+            x: 120,
+            y: 120,
+            ease: "power1.inOut"
+        })
+        // Finally, person reaches the house
+        .to(obj, {
+            duration: 1,
+            x: 180,
+            y: 130,
+            ease: "power2.inOut",
+            onComplete: () => {
+                obj.innerHTML = "🏠";
+            }
+        });
+        
+    } else if (preposition === 'zu') {
+        emoji = "🤒"; // Sick person
+        destinationEmoji = "👨‍⚕️"; // Doctor
+        
+        // Create scene with doctor and patient
+        sceneElements = `
+            <svg width="100%" height="100%" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <!-- Doctor -->
+                <circle cx="240" cy="150" r="40" fill="#fce7f3" stroke="#be185d" stroke-width="4"/>
+                <!-- Doctor emoji -->
+                <text x="240" y="150" font-size="40" text-anchor="middle" dominant-baseline="middle">👨‍⚕️</text>
+                <!-- Path -->
+                <path d="M 50 150 L 200 150" stroke="#94a3b8" stroke-width="6" fill="none" stroke-dasharray="10,5"/>
+            </svg>
+        `;
+        
+        box.innerHTML = sceneElements;
+        
+        // Create timeline for animation
+        const tl = gsap.timeline();
+        
+        // First, sick person moves hesitantly
+        tl.to(obj, {
+            duration: 0.5,
+            x: 50,
+            y: 125,
+            ease: "power2.inOut",
+            onStart: () => {
+                obj.innerHTML = emoji;
+                obj.style.fontSize = "30px";
+                obj.style.width = "50px";
+                obj.style.height = "50px";
+                obj.style.display = "flex";
+                obj.style.alignItems = "center";
+                obj.style.justifyContent= "center";
+                obj.style.borderRadius = "50%";
+                obj.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
+                obj.style.boxShadow = "0 4px 8px rgba(0,0,0,0.2)";
+            }
+        })
+        // Then, sick person moves faster toward the doctor
+        .to(obj, {
+            duration: 1,
+            x: 120,
+            y: 125,
+            ease: "power1.inOut"
+        })
+        // Finally, reaches the doctor
+        .to(obj, {
+            duration: 0.8,
+            x: 180,
+            y: 125,
+            ease: "power2.inOut",
+            onComplete: () => {
+                obj.innerHTML = "😊";
+            }
+        });
+    }
+}
+
+function resetAnimation() {
+    const obj = document.getElementById('animation-obj');
+    const box = document.getElementById('animation-box');
+    const examplesDiv = document.getElementById('animation-examples');
+    
+    gsap.to(obj, {
+        duration: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        rotation: 0,
+        ease: "power2.inOut",
+        onComplete: () => {
+            obj.innerHTML = "A";
+            obj.style.fontSize = "";
+            obj.style.backgroundColor = "var(--primary)";
+            obj.style.borderRadius = "50%";
+            obj.style.boxShadow = "";
+        }
+    });
+    
+    box.style.backgroundImage = "none";
+    box.innerHTML = "";
+    examplesDiv.innerHTML = "";
+}
+        
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initCircularViz();
+            initMap();
+            
+            // Add click events to memory cards
+            document.querySelectorAll('.memory-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    openPrepositionModal(this.dataset.preposition);
+                });
+            });
+        });
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // Animation examples data
+const animationExamples = {
+    nach: [
+        { german: "Ich gehe nach Hause 🏠", azerbaijani: "Mən evə gedirəm" },
+        { german: "Wir fahren nach Berlin 🚗", azerbaijani: "Biz Berlində gedirik" },
+        { german: "Sie reist nach Asien ✈️", azerbaijani: "O Asiyaya səyahət edir" },
+        { german: "Das Auto fährt nach Norden 🧭", azerbaijani: "Maşın şimala gedir" },
+        { german: "Er geht nach Paris 🗼", azerbaijani: "O Parisə gedir" }
+    ],
+    zu: [
+        { german: "Ich gehe zum Arzt 👨‍⚕️", azerbaijani: "Mən həkimə gedirəm" },
+        { german: "Wir fahren zur Schule 🏫", azerbaijani: "Biz məktəbə gedirik" },
+        { german: "Sie geht zur Arbeit 🏢", azerbaijani: "O işə gedir" },
+        { german: "Kommst du zu mir? 🏠", azerbaijani: "Sən mənə gəlirsən?" },
+        { german: "Wir gehen zur Post 📮", azerbaijani: "Biz poçta gedirik" }
+    ],
+    in: [
+        { german: "Ich gehe ins Kino 🎬", azerbaijani: "Mən kinoya gedirəm" },
+        { german: "Wir sind im Kino 🎬", azerbaijani: "Biz kinodayıq" },
+        { german: "Sie fährt in die Schweiz 🇨🇭", azerbaijani: "O İsveçrəyə gedir" },
+        { german: "Das Buch liegt in der Tasche 👜", azerbaijani: "Kitab çantadadır" },
+        { german: "Er arbeitet in der Schweiz 🇨🇭", azerbaijani: "O İsveçrədə işləyir" }
+    ],
+    auf: [
+        { german: "Leg das Buch auf den Tisch 📚", azerbaijani: "Kitabı masanın üstünə qoy" },
+        { german: "Das Buch liegt auf dem Tisch 📚", azerbaijani: "Kitab masanın üstündədir" },
+        { german: "Wir fahren auf Mallorca 🏝️", azerbaijani: "Biz Mallorcaya gedirik" },
+        { german: "Sie geht auf eine Party 🎉", azerbaijani: "O bir partiyə gedir" },
+        { german: "Er wohnt auf dem Land 🌾", azerbaijani: "O kənddə yaşayır" }
+    ],
+    an: [
+        { german: "Wir fahren ans Meer 🌊", azerbaijani: "Biz dənizə gedirik" },
+        { german: "Das Bild hängt an der Wand 🖼️", azerbaijani: "Şəkil divarda asılıb" },
+        { german: "Setz dich an den Tisch 🍽️", azerbaijani: "Masanın yanına otur" },
+        { german: "Er steht am Fenster 🪟", azerbaijani: "O pəncərənin yanında dayanıb" },
+        { german: "Das Hotel liegt an der Küste 🏨🌊", azerbaijani: "Otel sahildə yerləşir" }
+    ]
+};
+    </script>
+</body>
+</html>
